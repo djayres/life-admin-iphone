@@ -23,7 +23,7 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/keys"
           printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/keys/AuthKey.p8"
-      - name: Build the app (signed by Apple's cloud signing)
+      - name: Build the app (signed later, at upload)
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
@@ -32,9 +32,7 @@ jobs:
           xcodebuild -workspace App.xcworkspace -scheme App -configuration Release \
             -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/App.xcarchive" archive \
             CURRENT_PROJECT_VERSION=${{ github.run_number }} MARKETING_VERSION=1.2 \
-            -allowProvisioningUpdates \
-            -authenticationKeyPath "$RUNNER_TEMP/keys/AuthKey.p8" \
-            -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" > "$RUNNER_TEMP/build.log" 2>&1 || true
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" > "$RUNNER_TEMP/build.log" 2>&1 || true
           grep -E "error:|warning: .*(sign|profile|certificate)" "$RUNNER_TEMP/build.log" | head -40 || true
           tail -n 25 "$RUNNER_TEMP/build.log"
           test -d "$RUNNER_TEMP/App.xcarchive"
