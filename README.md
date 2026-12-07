@@ -12,4 +12,3 @@ Versions start at iPhone 1.0. Each save has its own folder with a RESTORE.md.
 
 The App Store listing is called "Life Admin: Household" for now only because "Life Admin" was taken. Darren wants a better name chosen before the app is published. The name under the icon on the phone stays "Life Admin".
 
-The minimum iOS version also needs raising from 14 to 15 before April 2027 (Apple's new rule).
