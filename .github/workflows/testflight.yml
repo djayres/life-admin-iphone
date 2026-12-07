@@ -7,7 +7,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   testflight:
-    runs-on: macos-15
+    runs-on: macos-26
     env:
       TEAM_ID: TFF6WF9WKZ
     steps:
