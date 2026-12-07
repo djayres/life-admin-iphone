@@ -2,6 +2,7 @@ import Foundation
 import AuthenticationServices
 import Capacitor
 import UIKit
+import LocalAuthentication
 
 /// Google sign-in for the iPhone app.
 /// Google won't sign people in inside an app's own web view, so this opens Google's page in Apple's
@@ -12,7 +13,9 @@ public class LAAuthPlugin: CAPPlugin, CAPBridgedPlugin, ASWebAuthenticationPrese
     public let identifier = "LAAuthPlugin"
     public let jsName = "LAAuth"
     public let pluginMethods: [CAPPluginMethod] = [
-        CAPPluginMethod(name: "start", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "start", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "lockKind", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "unlock", returnType: CAPPluginReturnPromise)
     ]
     private var session: ASWebAuthenticationSession?
 
@@ -39,6 +42,27 @@ public class LAAuthPlugin: CAPPlugin, CAPBridgedPlugin, ASWebAuthenticationPrese
                 self.session = nil
                 call.reject("Couldn't open sign-in")
             }
+        }
+    }
+
+    /// What the phone can use to lock the app: "face", "touch", "passcode" or "none".
+    @objc func lockKind(_ call: CAPPluginCall) {
+        let c = LAContext()
+        var err: NSError?
+        if c.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &err) {
+            call.resolve(["kind": c.biometryType == .faceID ? "face" : (c.biometryType == .touchID ? "touch" : "passcode")])
+        } else if c.canEvaluatePolicy(.deviceOwnerAuthentication, error: &err) {
+            call.resolve(["kind": "passcode"])
+        } else {
+            call.resolve(["kind": "none"])
+        }
+    }
+
+    /// Face ID (or the phone's passcode if Face ID fails).
+    @objc func unlock(_ call: CAPPluginCall) {
+        let c = LAContext()
+        c.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: call.getString("reason") ?? "Unlock Life Admin") { ok, _ in
+            DispatchQueue.main.async { call.resolve(["ok": ok]) }
         }
     }
 
