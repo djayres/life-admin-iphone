@@ -31,11 +31,12 @@ jobs:
           cd ios/App
           xcodebuild -workspace App.xcworkspace -scheme App -configuration Release \
             -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/App.xcarchive" archive \
-            DEVELOPMENT_TEAM=$TEAM_ID CODE_SIGN_STYLE=Automatic \
             CURRENT_PROJECT_VERSION=${{ github.run_number }} MARKETING_VERSION=1.2 \
             -allowProvisioningUpdates \
             -authenticationKeyPath "$RUNNER_TEMP/keys/AuthKey.p8" \
-            -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" | tail -n 60
+            -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" > "$RUNNER_TEMP/build.log" 2>&1 || true
+          grep -E "error:|warning: .*(sign|profile|certificate)" "$RUNNER_TEMP/build.log" | head -40 || true
+          tail -n 25 "$RUNNER_TEMP/build.log"
           test -d "$RUNNER_TEMP/App.xcarchive"
       - name: Upload to TestFlight
         env:
