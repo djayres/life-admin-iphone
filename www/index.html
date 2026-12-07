@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="en-GB">
 <head>
-<script>window.LA_IPHONE=1;</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Life Admin</title>
@@ -13,6 +12,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
 <script src="config.js"></script>
+<script src="iphone.js"></script>
 <script src="shell.js?v=17"></script>
 
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2">
@@ -1825,7 +1825,7 @@ let tries=0;(function wait(){if(window.claude)return boot();if(++tries<20)return
  function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
  var signedOut=!!document.getElementById("gsignin");
  var ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
- var sa=navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;
+ var sa=!!window.LA_IPHONE||navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;
  /* opening screen: greeting by name */
  var greet=function(n){var h=new Date().getHours();var g=h<5?"Up late":h<12?"Good morning":h<17?"Good afternoon":"Good evening";return n?g+",\n"+n:g};
  function splash(){var old=document.getElementById("splash");if(old)old.remove();

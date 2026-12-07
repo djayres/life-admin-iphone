@@ -26,12 +26,12 @@ window.LA_SHELL=1;
 
   function token(){var t=ls("la_tok"),e=Number(ls("la_exp")||0);return t&&e>Date.now()?t:null}
   function signIn(silent, addCal){
-    var p = new URLSearchParams({client_id:CLIENT_ID, redirect_uri:HERE, response_type:"token", scope:SCOPES + ((addCal || ls("la_cal") === "1") ? " " + CAL : ""),
-      include_granted_scopes:"true", state:location.hash||""});
+    var p = new URLSearchParams({client_id:CLIENT_ID, redirect_uri:window.LA_REDIRECT||HERE, response_type:"token", scope:SCOPES + ((addCal || ls("la_cal") === "1") ? " " + CAL : ""),
+      include_granted_scopes:"true", state:(window.LA_nativeAuth?"la-iphone|":"")+(location.hash||"")});
     var em = ls("la_email");
     if (silent) { p.set("prompt","none"); if (em) p.set("login_hint", em); }
     else { p.set("prompt", em ? "consent" : "select_account consent"); if (em) p.set("login_hint", em); }
-    location.href = "https://accounts.google.com/o/oauth2/v2/auth?" + p.toString();
+    var gu = "https://accounts.google.com/o/oauth2/v2/auth?" + p.toString(); if (window.LA_nativeAuth) { window.LA_nativeAuth(gu, silent); return; } location.href = gu;
   }
   window.LA_showError = function(msg, withSignIn){
     var go=function(){var sp=document.getElementById("splash");if(sp)sp.remove();
@@ -105,7 +105,7 @@ window.LA_SHELL=1;
           reminders:{useDefault:false, overrides:[{method:"popup", minutes:0}, {method:"email", minutes:0}]}} : {summary:i.summary, description:i.description || "", start:{date:i.date}, end:{date:nextDay(i.date)}, transparency:"transparent",
           reminders:{useDefault:false, overrides:[{method:"email", minutes:20160}, {method:"popup", minutes:20160}]}};
         if (i.yearly) ev.recurrence = ["RRULE:FREQ=YEARLY"];
-        return capi(CA, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(ev)}).then(function(j){ return {id:j.id, link:j.htmlLink}; }); },
+        if (window.LA_notify) window.LA_notify(i); return capi(CA, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(ev)}).then(function(j){ return {id:j.id, link:j.htmlLink}; }); },
       list_calendars: function(){ return fetch("https://www.googleapis.com/calendar/v3/users/me/calendarList?minAccessRole=reader&maxResults=100", {headers:{Authorization:"Bearer " + token()}})
           .then(function(r){ return r.json().then(function(j){ if (!r.ok) { ls("la_callist", null); return {items:[{id:"primary", summary:"My calendar", primary:true}], limited:true}; }
             ls("la_callist", "1"); return {items:(j.items || []).filter(function(c){ return !c.hidden; }).map(function(c){ return {id:c.id, summary:c.summaryOverride || c.summary || "", primary:!!c.primary}; })}; }); }); },
