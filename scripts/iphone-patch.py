@@ -12,4 +12,5 @@ sub('shell.js', 'p = new URLSearchParams({client_id:CLIENT_ID, redirect_uri:HERE
 sub('shell.js', 'state:location.hash||""});', 'state:(window.LA_nativeAuth?"la-iphone|":"")+(location.hash||"")});')
 sub('shell.js', 'location.href = "https://accounts.google.com/o/oauth2/v2/auth?" + p.toString();', 'var gu = "https://accounts.google.com/o/oauth2/v2/auth?" + p.toString(); if (window.LA_nativeAuth) { window.LA_nativeAuth(gu, silent); return; } location.href = gu;')
 sub('shell.js', 'return capi(CA, {method:"POST"', 'if (window.LA_notify) window.LA_notify(i); return capi(CA, {method:"POST"')
+sub('index.html', '<meta name="viewport" content="width=device-width, initial-scale=1">', '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n<style>body{padding-top:env(safe-area-inset-top)}body.lite,body{scroll-padding-top:env(safe-area-inset-top)}</style>')
 print("iPhone patch applied")
